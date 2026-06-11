@@ -47,12 +47,6 @@ const AgentCard = ({
           Execution time: <span className="text-cyan-400 font-semibold">{executionTime}ms</span>
         </div>
       )}
-
-      {output && (
-        <div className="mt-3 p-3 bg-dark-700 bg-opacity-50 rounded border border-dark-600 text-xs">
-          <p className="text-gray-400 line-clamp-3">{JSON.stringify(output).substring(0, 150)}...</p>
-        </div>
-      )}
     </div>
   )
 }

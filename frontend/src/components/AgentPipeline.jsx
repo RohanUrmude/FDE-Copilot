@@ -16,17 +16,27 @@ const AgentPipeline = ({ agents = [], currentAgent = null, className = '' }) => 
   ]
 
   const getAgentStatus = (index) => {
-    const agentData = agents.find((a) => a.agent_number === index + 1)
-    if (!agentData) {
-      return 'pending'
+    const agentNumber = index + 1
+    const agentData = agents.find((a) => a.stage === agentNumber)
+
+    // If agent exists in completed array, it's completed
+    if (agentData) {
+      return 'completed'
     }
-    if (agentData.status === 'running') return 'running'
-    if (agentData.status === 'completed') return 'completed'
-    if (agentData.status === 'failed') return 'failed'
+
+    // If this is the next agent after completed ones, it's running
+    if (agentNumber === agents.length + 1) {
+      return 'running'
+    }
+
+    // All others are pending
     return 'pending'
   }
 
-  const overallProgress = (agents.filter((a) => a.status === 'completed').length / agents.length) * 100
+  const completedCount = agents.length
+  const runningCount = completedCount < 9 ? 1 : 0
+  const pendingCount = 9 - completedCount - runningCount
+  const overallProgress = (completedCount / 9) * 100
 
   return (
     <div className={`space-y-6 ${className}`}>
@@ -36,9 +46,9 @@ const AgentPipeline = ({ agents = [], currentAgent = null, className = '' }) => 
           <h3 className="text-lg font-semibold text-gray-100">Pipeline Progress</h3>
           <span className="text-sm text-cyan-400 font-semibold">{Math.round(overallProgress)}%</span>
         </div>
-        <div className="w-full bg-dark-700 rounded-full h-2 overflow-hidden">
+        <div className="w-full bg-dark-700 rounded-full h-3 overflow-hidden">
           <div
-            className="bg-gradient-to-r from-cyan-400 to-cyan-500 h-full transition-all duration-500 ease-out"
+            className="bg-gradient-to-r from-cyan-400 to-blue-500 h-full transition-all duration-500 ease-out"
             style={{ width: `${overallProgress}%` }}
           ></div>
         </div>
@@ -48,42 +58,48 @@ const AgentPipeline = ({ agents = [], currentAgent = null, className = '' }) => 
       <div className="space-y-3">
         <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Agent Execution</h4>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {agentNames.map((name, index) => (
-            <AgentCard
-              key={index}
-              agentNumber={index + 1}
-              agentName={name}
-              status={getAgentStatus(index)}
-              executionTime={agents.find((a) => a.agent_number === index + 1)?.execution_time_ms}
-              output={agents.find((a) => a.agent_number === index + 1)?.output}
-            />
-          ))}
+          {agentNames.map((name, index) => {
+            const agentNumber = index + 1
+            const agentData = agents.find((a) => a.stage === agentNumber)
+            const status = getAgentStatus(index)
+
+            return (
+              <AgentCard
+                key={index}
+                agentNumber={agentNumber}
+                agentName={name}
+                status={status}
+                executionTime={agentData?.execution_time_ms}
+                output={agentData?.output}
+              />
+            )
+          })}
         </div>
       </div>
 
       {/* Status Summary */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-dark-700">
         <div className="text-center">
-          <div className="text-2xl font-bold text-success-500">
-            {agents.filter((a) => a.status === 'completed').length}
+          <div className="text-2xl font-bold text-green-500">
+            {completedCount}
           </div>
           <p className="text-xs text-gray-400">Completed</p>
         </div>
         <div className="text-center">
-          <div className="text-2xl font-bold text-warning-500">
-            {agents.filter((a) => a.status === 'running').length}
+          <div className="text-2xl font-bold text-blue-500">
+            {runningCount}
           </div>
           <p className="text-xs text-gray-400">Running</p>
         </div>
         <div className="text-center">
           <div className="text-2xl font-bold text-gray-400">
-            {agents.filter((a) => a.status === 'pending').length}
+            {pendingCount}
           </div>
           <p className="text-xs text-gray-400">Pending</p>
         </div>
         <div className="text-center">
-          <div className="text-2xl font-bold text-error-500">
-            {agents.filter((a) => a.status === 'failed').length}
+          <div className="text-2xl font-bold text-red-500">
+            0
           </div>
           <p className="text-xs text-gray-400">Failed</p>
         </div>

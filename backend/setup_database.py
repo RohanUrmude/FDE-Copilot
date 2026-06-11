@@ -70,7 +70,7 @@ conn.close()
 # Step 4: Initialize tables
 print("\n[STEP 4] Initializing tables...")
 try:
-    from database_enterprise import init_db
+    from database import init_db
     init_db()
     print("[OK] All 13 tables created successfully")
 except Exception as e:
